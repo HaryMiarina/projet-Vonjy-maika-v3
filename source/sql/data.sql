@@ -19,11 +19,13 @@ CREATE TABLE IF NOT EXISTS villes (
 CREATE TABLE IF NOT EXISTS besoins (
     id INT AUTO_INCREMENT PRIMARY KEY,
     ville_id INT NOT NULL,
+    ordre INT NOT NULL DEFAULT 0,
     type VARCHAR(50) NOT NULL,
     nom VARCHAR(100) NOT NULL,
     quantite DECIMAL(12,2) NOT NULL,
     unite VARCHAR(30) NOT NULL,
     prix_unitaire DECIMAL(12,2) NOT NULL DEFAULT 0,
+    date_besoin DATE NOT NULL DEFAULT (CURRENT_DATE),
     est_defaut TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (ville_id) REFERENCES villes(id) ON DELETE CASCADE
@@ -47,11 +49,13 @@ CREATE TABLE IF NOT EXISTS dons (
 CREATE TABLE IF NOT EXISTS besoins_defauts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     ville_id INT NOT NULL,
+    ordre INT NOT NULL DEFAULT 0,
     type VARCHAR(50) NOT NULL,
     nom VARCHAR(100) NOT NULL,
     quantite DECIMAL(12,2) NOT NULL,
     unite VARCHAR(30) NOT NULL,
     prix_unitaire DECIMAL(12,2) NOT NULL DEFAULT 0,
+    date_besoin DATE NOT NULL DEFAULT (CURRENT_DATE),
     est_defaut TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -136,41 +140,64 @@ INSERT INTO villes (nom, region) VALUES
 ('Antsohihy', 'Sofia'),
 ('Antsirabe', 'Vakinankaratra'),
 ('Mananjary', 'Vatovavy'),
-('Manakara', 'Fitovinany');
+('Manakara', 'Fitovinany'),
+('Nosy Be', 'Diana');
 
 -- Configuration
 INSERT INTO config (cle, valeur) VALUES ('reduction_vente', '10');
 
--- 10 Besoins par defaut
-INSERT INTO besoins_defauts (ville_id, type, nom, quantite, unite, prix_unitaire, est_defaut) VALUES
-(3, 'nature', 'Riz', 1000, 'kg', 2500, 1),
-(3, 'materiaux', 'Tole', 150, 'piece', 35000, 1),
-(3, 'argent', 'Argent', 2000000, 'Ar', 0, 1),
-(9, 'nature', 'Riz', 800, 'kg', 2500, 1),
-(9, 'materiaux', 'Tole', 100, 'piece', 35000, 1),
-(11, 'nature', 'Riz', 600, 'kg', 2500, 1),
-(14, 'nature', 'Riz', 500, 'kg', 2500, 1),
-(7, 'materiaux', 'Tole', 120, 'piece', 35000, 1),
-(13, 'argent', 'Argent', 1500000, 'Ar', 0, 1),
-(21, 'nature', 'Riz', 400, 'kg', 2500, 1);
+-- 26 Besoins par defaut
+INSERT INTO besoins_defauts (ville_id, ordre, type, nom, quantite, unite, prix_unitaire, date_besoin, est_defaut) VALUES
+(9, 17, 'nature', 'Riz', 800, 'kg', 3000, '2026-02-16', 1),
+(9, 4, 'nature', 'Eau', 1500, 'L', 1000, '2026-02-15', 1),
+(9, 23, 'materiaux', 'Tole', 120, 'piece', 25000, '2026-02-16', 1),
+(9, 1, 'materiaux', 'Bache', 200, 'piece', 15000, '2026-02-15', 1),
+(9, 12, 'argent', 'Argent', 12000000, 'Ar', 1, '2026-02-16', 1),
+(22, 9, 'nature', 'Riz', 500, 'kg', 3000, '2026-02-15', 1),
+(22, 25, 'nature', 'Huile', 120, 'L', 6000, '2026-02-16', 1),
+(22, 6, 'materiaux', 'Tole', 80, 'piece', 25000, '2026-02-15', 1),
+(22, 19, 'materiaux', 'Clous', 60, 'kg', 8000, '2026-02-16', 1),
+(22, 3, 'argent', 'Argent', 6000000, 'Ar', 1, '2026-02-15', 1),
+(8, 21, 'nature', 'Riz', 600, 'kg', 3000, '2026-02-16', 1),
+(8, 14, 'nature', 'Eau', 1000, 'L', 1000, '2026-02-15', 1),
+(8, 8, 'materiaux', 'Bache', 150, 'piece', 15000, '2026-02-16', 1),
+(8, 26, 'materiaux', 'Bois', 100, 'piece', 10000, '2026-02-15', 1),
+(8, 10, 'argent', 'Argent', 8000000, 'Ar', 1, '2026-02-16', 1),
+(24, 5, 'nature', 'Riz', 300, 'kg', 3000, '2026-02-15', 1),
+(24, 18, 'nature', 'Haricots', 200, 'kg', 4000, '2026-02-16', 1),
+(24, 2, 'materiaux', 'Tole', 40, 'piece', 25000, '2026-02-15', 1),
+(24, 24, 'materiaux', 'Clous', 30, 'kg', 8000, '2026-02-16', 1),
+(24, 7, 'argent', 'Argent', 4000000, 'Ar', 1, '2026-02-15', 1),
+(18, 11, 'nature', 'Riz', 700, 'kg', 3000, '2026-02-16', 1),
+(18, 20, 'nature', 'Eau', 1200, 'L', 1000, '2026-02-15', 1),
+(18, 15, 'materiaux', 'Bache', 180, 'piece', 15000, '2026-02-16', 1),
+(18, 22, 'materiaux', 'Bois', 150, 'piece', 10000, '2026-02-15', 1),
+(18, 13, 'argent', 'Argent', 10000000, 'Ar', 1, '2026-02-16', 1),
+(9, 16, 'materiaux', 'groupe', 3, 'groupe', 6750000, '2026-02-15', 1);
 
--- 10 Dons par defaut
-INSERT INTO dons_defauts (user_id, ville_id, type, nom, quantite, unite, est_defaut) VALUES
-(2, NULL, 'nature', 'Riz', 500, 'kg', 1),
-(3, NULL, 'nature', 'Riz', 300, 'kg', 1),
-(1, NULL, 'materiaux', 'Tole', 200, 'piece', 1),
-(2, 3, 'materiaux', 'Tole', 100, 'piece', 1),
-(1, NULL, 'argent', 'Argent', 1000000, 'Ar', 1),
-(3, NULL, 'argent', 'Argent', 500000, 'Ar', 1),
-(2, NULL, 'nature', 'Huile', 200, 'litre', 1),
-(1, NULL, 'materiaux', 'Clou', 100, 'kg', 1),
-(3, 9, 'nature', 'Riz', 400, 'kg', 1),
-(1, NULL, 'argent', 'Argent', 800000, 'Ar', 1);
+-- 16 Dons par defaut
+INSERT INTO dons_defauts (user_id, ville_id, type, nom, quantite, unite, est_defaut, reduction_pourcent, date_don) VALUES
+(NULL, NULL, 'argent', 'Argent', 5000000, 'Ar', 1, 0, '2026-02-16'),
+(NULL, NULL, 'argent', 'Argent', 3000000, 'Ar', 1, 0, '2026-02-16'),
+(NULL, NULL, 'argent', 'Argent', 4000000, 'Ar', 1, 0, '2026-02-17'),
+(NULL, NULL, 'argent', 'Argent', 1500000, 'Ar', 1, 0, '2026-02-17'),
+(NULL, NULL, 'argent', 'Argent', 6000000, 'Ar', 1, 0, '2026-02-17'),
+(NULL, NULL, 'nature', 'Riz', 400, 'kg', 1, 0, '2026-02-16'),
+(NULL, NULL, 'nature', 'Eau', 600, 'L', 1, 0, '2026-02-16'),
+(NULL, NULL, 'materiaux', 'Tole', 50, 'piece', 1, 0, '2026-02-17'),
+(NULL, NULL, 'materiaux', 'Bache', 70, 'piece', 1, 0, '2026-02-17'),
+(NULL, NULL, 'nature', 'Haricots', 100, 'kg', 1, 0, '2026-02-17'),
+(NULL, NULL, 'nature', 'Riz', 2000, 'kg', 1, 0, '2026-02-18'),
+(NULL, NULL, 'materiaux', 'Tole', 300, 'piece', 1, 0, '2026-02-18'),
+(NULL, NULL, 'nature', 'Eau', 5000, 'L', 1, 0, '2026-02-18'),
+(NULL, NULL, 'argent', 'Argent', 20000000, 'Ar', 1, 0, '2026-02-19'),
+(NULL, NULL, 'materiaux', 'Bache', 500, 'piece', 1, 0, '2026-02-19'),
+(NULL, NULL, 'nature', 'Haricots', 88, 'kg', 1, 0, '2026-02-17');
 
-INSERT INTO besoins (ville_id, type, nom, quantite, unite, prix_unitaire, est_defaut)
-SELECT ville_id, type, nom, quantite, unite, prix_unitaire, 1
+INSERT INTO besoins (ville_id, ordre, type, nom, quantite, unite, prix_unitaire, date_besoin, est_defaut)
+SELECT ville_id, ordre, type, nom, quantite, unite, prix_unitaire, date_besoin, 1
 FROM besoins_defauts;
 
-INSERT INTO dons (user_id, ville_id, type, nom, quantite, unite, est_defaut, reduction_pourcent)
-SELECT user_id, ville_id, type, nom, quantite, unite, 1, reduction_pourcent
+INSERT INTO dons (user_id, ville_id, type, nom, quantite, unite, est_defaut, reduction_pourcent, date_don)
+SELECT user_id, ville_id, type, nom, quantite, unite, 1, reduction_pourcent, date_don
 FROM dons_defauts;

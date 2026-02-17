@@ -143,13 +143,13 @@ class DonModel {
         $db->runQuery('DELETE FROM besoins');
 
         $db->runQuery(
-            'INSERT INTO besoins (ville_id, type, nom, quantite, unite, prix_unitaire, est_defaut)
-             SELECT ville_id, type, nom, quantite, unite, prix_unitaire, 1
+              'INSERT INTO besoins (ville_id, ordre, type, nom, quantite, unite, prix_unitaire, date_besoin, est_defaut)
+               SELECT ville_id, ordre, type, nom, quantite, unite, prix_unitaire, date_besoin, 1
              FROM besoins_defauts'
         );
         $db->runQuery(
-            'INSERT INTO dons (user_id, ville_id, type, nom, quantite, unite, est_defaut, reduction_pourcent)
-             SELECT user_id, ville_id, type, nom, quantite, unite, 1, reduction_pourcent
+            'INSERT INTO dons (user_id, ville_id, type, nom, quantite, unite, est_defaut, reduction_pourcent, date_don)
+             SELECT user_id, ville_id, type, nom, quantite, unite, 1, reduction_pourcent, date_don
              FROM dons_defauts'
         );
     }

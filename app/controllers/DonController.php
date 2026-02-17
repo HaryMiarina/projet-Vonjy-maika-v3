@@ -155,7 +155,7 @@ class DonController {
         $model = new DonModel($this->app);
         $model->reinitialiser();
 
-        $_SESSION['success'] = 'Les dons et besoins ont ete reinitialises aux valeurs par defaut (10 dons et 10 besoins).';
+        $_SESSION['success'] = 'Les dons et besoins ont ete reinitialises aux valeurs par defaut.';
         $this->app->redirect(url('/dons'));
     }
 }

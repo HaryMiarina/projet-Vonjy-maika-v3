@@ -34,9 +34,10 @@
                     </thead>
                     <tbody>
                         <?php foreach ($dons as $don): ?>
+                        <?php $donateur_nom = $don['donateur_nom'] ?? 'Anonyme'; ?>
                         <tr>
                             <td><?= $don['id'] ?></td>
-                            <td><?= htmlspecialchars($don['donateur_nom']) ?></td>
+                            <td><?= htmlspecialchars($donateur_nom) ?></td>
                             <td><?= $don['type'] ?></td>
                             <td><?= htmlspecialchars($don['nom']) ?></td>
                             <td><?= $don['quantite_restante'] ?> <?= $don['unite'] ?></td>

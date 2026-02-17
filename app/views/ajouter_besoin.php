@@ -36,6 +36,14 @@
                             <input type="text" class="form-control" id="nom" name="nom" placeholder="Ex: Riz, Tole, Argent..." required>
                         </div>
                         <div class="mb-3">
+                            <label for="ordre" class="form-label">Ordre (optionnel)</label>
+                            <input type="number" class="form-control" id="ordre" name="ordre" min="0" step="1" placeholder="Ex: 5">
+                        </div>
+                        <div class="mb-3">
+                            <label for="date_besoin" class="form-label">Date du besoin</label>
+                            <input type="date" class="form-control" id="date_besoin" name="date_besoin" value="<?= date('Y-m-d') ?>" required>
+                        </div>
+                        <div class="mb-3">
                             <label for="quantite" class="form-label">Quantite</label>
                             <input type="number" class="form-control" id="quantite" name="quantite" step="0.01" min="0.01" placeholder="Ex: 100" required>
                         </div>

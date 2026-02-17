@@ -27,7 +27,7 @@
                                 if ($reste > 0) {
                             ?>
                             <option value="<?= $besoin['id'] ?>">
-                                <?= htmlspecialchars($besoin['ville_nom']) ?> - <?= htmlspecialchars($besoin['nom']) ?> (Reste: <?= number_format($reste, 0, ',', ' ') ?> <?= htmlspecialchars($besoin['unite']) ?>)
+                                <?= htmlspecialchars($besoin['ville_nom']) ?> - <?= htmlspecialchars($besoin['nom']) ?> (Date: <?= !empty($besoin['date_besoin']) ? date('d/m/Y', strtotime($besoin['date_besoin'])) : '-' ?>, Reste: <?= number_format($reste, 0, ',', ' ') ?> <?= htmlspecialchars($besoin['unite']) ?>)
                             </option>
                             <?php } ?>
                             <?php } ?>
@@ -41,9 +41,10 @@
                             <?php
                                 $restant = $don['quantite_restante'];
                                 if ($restant > 0) {
+                                    $donateur_nom = $don['donateur_nom'] ?? 'Anonyme';
                             ?>
                             <option value="<?= $don['id'] ?>">
-                                <?= htmlspecialchars($don['nom']) ?> - <?= htmlspecialchars($don['donateur_nom']) ?> (Dispo: <?= number_format($restant, 0, ',', ' ') ?> <?= htmlspecialchars($don['unite']) ?>)
+                                <?= htmlspecialchars($don['nom']) ?> - <?= htmlspecialchars($donateur_nom) ?> (Dispo: <?= number_format($restant, 0, ',', ' ') ?> <?= htmlspecialchars($don['unite']) ?>)
                             </option>
                             <?php } ?>
                             <?php } ?>
@@ -84,12 +85,13 @@
                     <tbody>
                         <?php $i = 1; ?>
                         <?php foreach ($distributions as $dist) { ?>
+                        <?php $donateur_nom = $dist['donateur_nom'] ?? 'Anonyme'; ?>
                         <tr>
                             <td><?= $i ?></td>
                             <td><?= htmlspecialchars($dist['ville_nom']) ?></td>
                             <td><?= htmlspecialchars($dist['besoin_nom']) ?></td>
                             <td><?= htmlspecialchars($dist['don_nom']) ?></td>
-                            <td><?= htmlspecialchars($dist['donateur_nom']) ?></td>
+                            <td><?= htmlspecialchars($donateur_nom) ?></td>
                             <td><?= number_format($dist['quantite'], 0, ',', ' ') ?> <?= htmlspecialchars($dist['unite']) ?></td>
                             <td><?= date('d/m/Y H:i', strtotime($dist['date_distribution'])) ?></td>
                         </tr>

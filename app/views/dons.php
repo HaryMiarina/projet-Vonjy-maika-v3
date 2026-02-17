@@ -7,7 +7,7 @@
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] == 'admin') { ?>
-                <a href="<?= url('/dons/reinitialiser') ?>" class="btn btn-warning" onclick="return confirm('Etes-vous sur ? Cela va reinitialiser tous les dons et besoins aux 10 valeurs par defaut.')">
+                <a href="<?= url('/dons/reinitialiser') ?>" class="btn btn-warning" onclick="return confirm('Etes-vous sur ? Cela va reinitialiser tous les dons et besoins aux valeurs par defaut.')">
                     <i class="bi bi-arrow-counterclockwise me-2"></i>Reinitialiser
                 </a>
                 <?php } ?>

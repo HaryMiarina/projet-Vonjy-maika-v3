@@ -3,122 +3,119 @@
 namespace app\controllers;
 
 use flight\Engine;
-use app\models\UserModel;
+use app\models\AchatModel;
+use app\models\VilleModel;
 
-class AuthController {
+class AchatController {
     protected $app;
 
     public function __construct(Engine $app) {
         $this->app = $app;
     }
 
-    public function loginPage() {
-        $erreur = '';
-        if (isset($_SESSION['erreur_login'])) {
-            $erreur = $_SESSION['erreur_login'];
-            unset($_SESSION['erreur_login']);
-        }
-        $this->app->render('layout', [
-            'page' => 'login',
-            'erreur' => $erreur
-        ]);
-    }
-
-    public function login() {
-        $email = trim($_POST['email']);
-        $mot_de_passe = $_POST['mot_de_passe'];
-
-        if ($email == '' || $mot_de_passe == '') {
-            $_SESSION['erreur_login'] = 'Veuillez remplir tous les champs.';
-            $this->app->redirect(url('/login'));
-            return;
-        }
-
-        $model = new UserModel($this->app);
-        $user = $model->getByEmail($email);
-
-        if (!$user) {
-            $_SESSION['erreur_login'] = 'Email ou mot de passe incorrect.';
-            $this->app->redirect(url('/login'));
-            return;
-        }
-
-        if (!$model->verifierMotDePasse($mot_de_passe, $user['mot_de_passe'])) {
-            $_SESSION['erreur_login'] = 'Email ou mot de passe incorrect.';
-            $this->app->redirect(url('/login'));
-            return;
-        }
-
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_nom'] = $user['nom'];
-        $_SESSION['user_email'] = $user['email'];
-        $_SESSION['user_role'] = $user['role'];
-
-        if (isset($_SESSION['redirect_after_login'])) {
-            $redirect = $_SESSION['redirect_after_login'];
-            unset($_SESSION['redirect_after_login']);
-            $this->app->redirect($redirect);
-        } else {
+    public function index() {
+        if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
             $this->app->redirect(url('/'));
+            return;
         }
+
+        $achatModel = new AchatModel($this->app);
+        $villeModel = new VilleModel($this->app);
+
+        $achats = $achatModel->getAll();
+        $villes = $villeModel->getAll();
+
+        $this->app->render('layout', [
+            'page' => 'achats',
+            'achats' => $achats,
+            'villes' => $villes
+        ]);
     }
 
-    public function inscriptionPage() {
-        $erreur = '';
-        if (isset($_SESSION['erreur_inscription'])) {
-            $erreur = $_SESSION['erreur_inscription'];
-            unset($_SESSION['erreur_inscription']);
+    public function ajouterPage() {
+        if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
+            $this->app->redirect(url('/'));
+            return;
         }
+
+        $achatModel = new AchatModel($this->app);
+        $besoins = $achatModel->getBesoinsAchetables();
+
+        $erreur = '';
+        if (isset($_SESSION['erreur_achat'])) {
+            $erreur = $_SESSION['erreur_achat'];
+            unset($_SESSION['erreur_achat']);
+        }
+
         $this->app->render('layout', [
-            'page' => 'inscription',
+            'page' => 'ajouter_achat',
+            'besoins' => $besoins,
             'erreur' => $erreur
         ]);
     }
 
-    public function inscription() {
-        $nom = trim($_POST['nom']);
-        $email = trim($_POST['email']);
-        $mot_de_passe = $_POST['mot_de_passe'];
-        $confirmation = $_POST['confirmation'];
-
-        if ($nom == '' || $email == '' || $mot_de_passe == '') {
-            $_SESSION['erreur_inscription'] = 'Veuillez remplir tous les champs.';
-            $this->app->redirect(url('/inscription'));
+    public function ajouter() {
+        if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
+            $this->app->redirect(url('/'));
             return;
         }
 
-        if ($mot_de_passe != $confirmation) {
-            $_SESSION['erreur_inscription'] = 'Les mots de passe ne correspondent pas.';
-            $this->app->redirect(url('/inscription'));
+        $besoin_id = intval($_POST['besoin_id']);
+        $quantite = floatval($_POST['quantite']);
+
+        if ($besoin_id == 0 || $quantite <= 0) {
+            $_SESSION['erreur_achat'] = 'Veuillez remplir tous les champs correctement.';
+            $this->app->redirect(url('/achats/ajouter'));
             return;
         }
 
-        $model = new UserModel($this->app);
-        $existe = $model->getByEmail($email);
+        $achatModel = new AchatModel($this->app);
+        $besoin_info = $achatModel->getBesoinAchatInfo($besoin_id);
 
-        if ($existe && is_array($existe)) {
-            $_SESSION['erreur_inscription'] = 'Cet email est deja utilise.';
-            $this->app->redirect(url('/inscription'));
+        if (!$besoin_info || !in_array($besoin_info['type'], ['nature', 'materiaux'])) {
+            $_SESSION['erreur_achat'] = 'Ce besoin ne peut pas etre achete.';
+            $this->app->redirect(url('/achats/ajouter'));
             return;
         }
 
-        $model->creer($nom, $email, $mot_de_passe);
+        $prix_unitaire = floatval($besoin_info['prix_unitaire']);
+        if ($prix_unitaire <= 0) {
+            $_SESSION['erreur_achat'] = 'Prix unitaire invalide pour ce besoin.';
+            $this->app->redirect(url('/achats/ajouter'));
+            return;
+        }
 
-        $user = $model->getByEmail($email);
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_nom'] = $user['nom'];
-        $_SESSION['user_email'] = $user['email'];
-        $_SESSION['user_role'] = $user['role'];
+        $reste = $besoin_info['quantite'] - $besoin_info['total_distribue'] - $besoin_info['total_achete'];
+        if ($quantite > $reste) {
+            $_SESSION['erreur_achat'] = 'La quantite depasse le besoin restant (' . $reste . ').';
+            $this->app->redirect(url('/achats/ajouter'));
+            return;
+        }
 
-        $this->app->redirect(url('/'));
+        $montant = $quantite * $prix_unitaire;
+        $solde = $achatModel->getSoldeArgentDisponible();
+        if ($montant > $solde) {
+            $_SESSION['erreur_achat'] = 'Solde insuffisant. Disponible: ' . number_format($solde, 0, ',', ' ') . ' Ar.';
+            $this->app->redirect(url('/achats/ajouter'));
+            return;
+        }
+
+        $achatModel->ajouter($besoin_id, $quantite, $prix_unitaire);
+
+        $_SESSION['success'] = 'Achat enregistre avec succes.';
+        $this->app->redirect(url('/achats'));
     }
-    public function logout() {
-        session_destroy();
-        session_start();
-        $_SESSION['user_id'] = 0;
-        $_SESSION['user_nom'] = 'Administrateur';
-        $_SESSION['user_email'] = 'admin@vonjymaika.mg';
-        $_SESSION['user_role'] = 'admin';
-        $this->app->redirect(url('/'));
+
+    public function supprimer($id) {
+        if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] != 'admin') {
+            $this->app->redirect(url('/'));
+            return;
+        }
+
+        $achatModel = new AchatModel($this->app);
+        $achatModel->supprimer($id);
+
+        $_SESSION['success'] = 'Achat supprime.';
+        $this->app->redirect(url('/achats'));
     }
 }

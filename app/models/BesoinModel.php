@@ -16,7 +16,7 @@ class BesoinModel {
             'SELECT b.*, v.nom as ville_nom, v.region
              FROM besoins b
              JOIN villes v ON b.ville_id = v.id
-             ORDER BY v.nom, b.type, b.nom'
+             ORDER BY v.nom, b.ordre, b.type, b.nom'
         );
     }
 
@@ -32,15 +32,34 @@ class BesoinModel {
 
     public function getByVille($ville_id) {
         return $this->app->db()->fetchAll(
-            'SELECT * FROM besoins WHERE ville_id = ? ORDER BY type, nom',
+            'SELECT * FROM besoins WHERE ville_id = ? ORDER BY ordre, type, nom',
             [$ville_id]
         );
     }
 
-    public function ajouter($ville_id, $type, $nom, $quantite, $unite, $prix_unitaire) {
+    protected function getNextOrdreForVille($ville_id) {
+        $result = $this->app->db()->fetchRow(
+            'SELECT COALESCE(MAX(ordre), 0) + 1 as next_ordre FROM besoins WHERE ville_id = ?',
+            [$ville_id]
+        );
+        if ($result) {
+            return intval($result['next_ordre']);
+        }
+        return 1;
+    }
+
+    public function ajouter($ville_id, $type, $nom, $quantite, $unite, $prix_unitaire, $ordre = null, $date_besoin = null) {
+        $ordre_value = $ordre;
+        if ($ordre_value === null || $ordre_value <= 0) {
+            $ordre_value = $this->getNextOrdreForVille($ville_id);
+        }
+        $date_value = $date_besoin;
+        if ($date_value === null || $date_value === '') {
+            $date_value = date('Y-m-d');
+        }
         $this->app->db()->runQuery(
-            'INSERT INTO besoins (ville_id, type, nom, quantite, unite, prix_unitaire) VALUES (?, ?, ?, ?, ?, ?)',
-            [$ville_id, $type, $nom, $quantite, $unite, $prix_unitaire]
+            'INSERT INTO besoins (ville_id, ordre, type, nom, quantite, unite, prix_unitaire, date_besoin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$ville_id, $ordre_value, $type, $nom, $quantite, $unite, $prix_unitaire, $date_value]
         );
     }
 
@@ -65,7 +84,7 @@ class BesoinModel {
                     COALESCE((SELECT SUM(d.quantite) FROM distributions d WHERE d.besoin_id = b.id), 0) as total_distribue
              FROM besoins b
              JOIN villes v ON b.ville_id = v.id
-             ORDER BY v.nom, b.type, b.nom'
+             ORDER BY v.nom, b.ordre, b.type, b.nom'
         );
     }
 
@@ -75,7 +94,7 @@ class BesoinModel {
                     COALESCE((SELECT SUM(d.quantite) FROM distributions d WHERE d.besoin_id = b.id), 0) as total_distribue
              FROM besoins b
              WHERE b.ville_id = ?
-             ORDER BY b.type, b.nom',
+             ORDER BY b.ordre, b.type, b.nom',
             [$ville_id]
         );
     }

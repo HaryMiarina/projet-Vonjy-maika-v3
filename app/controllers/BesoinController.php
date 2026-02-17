@@ -67,6 +67,19 @@ class BesoinController {
         $nom = trim($_POST['nom']);
         $quantite = floatval($_POST['quantite']);
         $unite = trim($_POST['unite']);
+        $date_besoin = '';
+        if (isset($_POST['date_besoin'])) {
+            $date_besoin = trim($_POST['date_besoin']);
+        }
+        $ordre = null;
+        if (isset($_POST['ordre']) && $_POST['ordre'] !== '') {
+            $ordre = intval($_POST['ordre']);
+            if ($ordre < 0) {
+                $_SESSION['erreur_besoin'] = 'L\'ordre doit etre un nombre positif.';
+                $this->app->redirect(url('/besoins/ajouter'));
+                return;
+            }
+        }
         $prix_unitaire = 0;
         if (isset($_POST['prix_unitaire'])) {
             $prix_unitaire = floatval($_POST['prix_unitaire']);
@@ -74,6 +87,12 @@ class BesoinController {
 
         if ($ville_id == 0 || $type == '' || $nom == '' || $quantite <= 0 || $unite == '') {
             $_SESSION['erreur_besoin'] = 'Veuillez remplir tous les champs correctement.';
+            $this->app->redirect(url('/besoins/ajouter'));
+            return;
+        }
+
+        if ($date_besoin != '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_besoin)) {
+            $_SESSION['erreur_besoin'] = 'La date du besoin est invalide.';
             $this->app->redirect(url('/besoins/ajouter'));
             return;
         }
@@ -89,7 +108,7 @@ class BesoinController {
         }
 
         $model = new BesoinModel($this->app);
-        $model->ajouter($ville_id, $type, $nom, $quantite, $unite, $prix_unitaire);
+        $model->ajouter($ville_id, $type, $nom, $quantite, $unite, $prix_unitaire, $ordre, $date_besoin);
 
         $_SESSION['success'] = 'Besoin ajoute avec succes.';
         $this->app->redirect(url('/besoins'));
@@ -117,7 +136,7 @@ class BesoinController {
         $donModel = new DonModel($this->app);
         $donModel->reinitialiser();
 
-        $_SESSION['success'] = 'Les besoins et dons ont ete reinitialises aux valeurs par defaut (10 besoins et 10 dons).';
+        $_SESSION['success'] = 'Les besoins et dons ont ete reinitialises aux valeurs par defaut.';
         $this->app->redirect(url('/besoins'));
     }
 }

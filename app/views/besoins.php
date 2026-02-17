@@ -7,7 +7,7 @@
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] == 'admin') { ?>
-                <a href="<?= url('/besoins/reinitialiser') ?>" class="btn btn-warning" onclick="return confirm('Etes-vous sur ? Cela va reinitialiser tous les besoins et dons aux 10 valeurs par defaut.')">
+                <a href="<?= url('/besoins/reinitialiser') ?>" class="btn btn-warning" onclick="return confirm('Etes-vous sur ? Cela va reinitialiser tous les besoins et dons aux valeurs par defaut.')">
                     <i class="bi bi-arrow-counterclockwise me-2"></i>Reinitialiser
                 </a>
                 <a href="<?= url('/besoins/ajouter') ?>" class="btn btn-primary-custom">
@@ -52,6 +52,8 @@
                     <thead>
                         <tr>
                             <th>#</th>
+                            <th>Ordre</th>
+                            <th>Date</th>
                             <th>Ville</th>
                             <th>Type</th>
                             <th>Besoin</th>
@@ -97,6 +99,14 @@
                         ?>
                         <tr class="besoin-row" data-ville="<?= htmlspecialchars($besoin['ville_nom']) ?>" data-type="<?= htmlspecialchars($besoin['type']) ?>">
                             <td><?= $i ?></td>
+                            <td><?= intval($besoin['ordre']) ?></td>
+                            <td>
+                                <?php if (!empty($besoin['date_besoin'])) { ?>
+                                    <?= date('d/m/Y', strtotime($besoin['date_besoin'])) ?>
+                                <?php } else { ?>
+                                    -
+                                <?php } ?>
+                            </td>
                             <td><strong><?= htmlspecialchars($besoin['ville_nom']) ?></strong></td>
                             <td><span class="badge <?= $type_badge ?>"><?= $type_label ?></span></td>
                             <td><?= htmlspecialchars($besoin['nom']) ?></td>

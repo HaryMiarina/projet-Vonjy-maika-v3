@@ -26,7 +26,7 @@
                                 data-prix="<?= $besoin['prix_unitaire'] ?>"
                                 data-unite="<?= htmlspecialchars($besoin['unite']) ?>"
                                 data-reste="<?= $reste ?>">
-                            <?= htmlspecialchars($besoin['ville_nom']) ?> - <?= htmlspecialchars($besoin['nom']) ?> (<?= $besoin['type'] ?>) - Reste: <?= number_format($reste, 0, ',', ' ') ?> <?= htmlspecialchars($besoin['unite']) ?> - PU: <?= number_format($besoin['prix_unitaire'], 0, ',', ' ') ?> Ar
+                            <?= htmlspecialchars($besoin['ville_nom']) ?> - <?= htmlspecialchars($besoin['nom']) ?> (<?= $besoin['type'] ?>) - Date: <?= !empty($besoin['date_besoin']) ? date('d/m/Y', strtotime($besoin['date_besoin'])) : '-' ?> - Reste: <?= number_format($reste, 0, ',', ' ') ?> <?= htmlspecialchars($besoin['unite']) ?> - PU: <?= number_format($besoin['prix_unitaire'], 0, ',', ' ') ?> Ar
                         </option>
                         <?php } ?>
                     </select>

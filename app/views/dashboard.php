@@ -121,6 +121,7 @@
                         <tr>
                             <th>Type</th>
                             <th>Besoin</th>
+                            <th>Date</th>
                             <th>Quantite</th>
                             <th>Distribue</th>
                             <th>Reste</th>
@@ -150,6 +151,13 @@
                         <tr>
                             <td><span class="badge <?= $type_badge ?>"><?= $type_label ?></span></td>
                             <td><?= htmlspecialchars($besoin['nom']) ?></td>
+                            <td>
+                                <?php if (!empty($besoin['date_besoin'])) { ?>
+                                    <?= date('d/m/Y', strtotime($besoin['date_besoin'])) ?>
+                                <?php } else { ?>
+                                    -
+                                <?php } ?>
+                            </td>
                             <td><?= number_format($besoin['quantite'], 0, ',', ' ') ?> <?= htmlspecialchars($besoin['unite']) ?></td>
                             <td><?= number_format($besoin['total_distribue'], 0, ',', ' ') ?> <?= htmlspecialchars($besoin['unite']) ?></td>
                             <td>
